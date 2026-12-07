@@ -114,6 +114,7 @@
 
 #if JUCE_UNIT_TESTS
  #include "utilities/juce_ADSR_test.cpp"
+ #include "utilities/juce_BusPriorityLimiter_test.cpp"
  #include "midi/juce_MidiDataConcatenator_test.cpp"
  #include "midi/ump/juce_UMP_test.cpp"
 #endif
