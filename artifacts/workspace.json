@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid73016",
+  "B": "/home/dev/feedback/uid73016",
+  "sha": "bf6162a7cb6bb8b207b72c8e186cb447908194f7",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "juce-framework",
+    "repo": "JUCE",
+    "sha": "bf6162a7cb6bb8b207b72c8e186cb447908194f7"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "JUCE",
+    "cloneUrl": "https://github.com/RobertaWilde/JUCE.git"
+  },
+  "at": "2026-12-07T23:41:39.391Z"
+}
