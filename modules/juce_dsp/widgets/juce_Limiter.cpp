@@ -59,9 +59,6 @@ void Limiter<SampleType>::prepare (const ProcessSpec& spec)
 
     sampleRate = spec.sampleRate;
 
-    firstStageCompressor.prepare (spec);
-    secondStageCompressor.prepare (spec);
-
     update();
     reset();
 }
@@ -69,32 +66,24 @@ void Limiter<SampleType>::prepare (const ProcessSpec& spec)
 template <typename SampleType>
 void Limiter<SampleType>::reset()
 {
-    firstStageCompressor.reset();
-    secondStageCompressor.reset();
-
-    outputVolume.reset (sampleRate, 0.001);
+    reductionDb = SampleType (0);
+    holdRemaining = 0;
 }
 
 //==============================================================================
 template <typename SampleType>
 void Limiter<SampleType>::update()
 {
-    firstStageCompressor.setThreshold ((SampleType) -10.0);
-    firstStageCompressor.setRatio     ((SampleType) 4.0);
-    firstStageCompressor.setAttack    ((SampleType) 2.0);
-    firstStageCompressor.setRelease   ((SampleType) 200.0);
+    // Make-up gain brings the threshold level up to just below full scale so the
+    // limiter behaves like a ceiling limiter without ever needing a hard clipper.
+    makeupGain = Decibels::decibelsToGain (-thresholddB, (SampleType) -100.0);
 
-    secondStageCompressor.setThreshold (thresholddB);
-    secondStageCompressor.setRatio     ((SampleType) 1000.0);
-    secondStageCompressor.setAttack    ((SampleType) 0.001);
-    secondStageCompressor.setRelease   (releaseTime);
+    holdSamples = jmax (1, roundToInt (sampleRate * holdTimeMs / 1000.0));
 
-    auto ratioInverse = (SampleType) (1.0 / 4.0);
-
-    auto gain = (SampleType) std::pow (10.0, 10.0 * (1.0 - ratioInverse) / 40.0);
-    gain *= Decibels::decibelsToGain (-thresholddB, (SampleType) -100.0);
-
-    outputVolume.setTargetValue (gain);
+    // One-pole coefficient for an exponential release of the requested duration.
+    const auto safeRelease = jmax (releaseTime, SampleType (0.1));
+    releaseCoeff = SampleType (1)
+                   - SampleType (std::exp (SampleType (-1000.0) / (safeRelease * SampleType (sampleRate))));
 }
 
 //==============================================================================
